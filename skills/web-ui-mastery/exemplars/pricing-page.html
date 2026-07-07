@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Non-negotiable: without this the page is broken on every phone
+     (ethan-marcotte.md, web-craft.md #responsive) -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightkeeper — Pricing</title>
+<!--
+  EXEMPLAR: THE PRICING PAGE (conversion surface)
+  ===============================================
+  Same invented product as saas-app-shell.html: Lightkeeper, uptime and
+  synthetic monitoring for small teams. A pricing page is where marketing
+  craft is most tempted to lie. This exemplar encodes the honest version:
+
+  NO DARK PATTERNS, by construction (marketing-craft.md #honesty):
+  - No fake urgency: no countdown, no "offer ends soon". A price that is
+    real today is real tomorrow; manufactured deadlines convert once and
+    churn forever.
+  - No confirmshaming: the free tier is presented with pride, not as
+    "No thanks, I don't care about my uptime".
+  - No pre-checked upsells: nothing is opted into on the user's behalf.
+  - No unverifiable social proof: no invented "Trusted by 10,000+ teams".
+    A claim you cannot cite is a claim you cut (frank-chimero.md: how it
+    works is how it feels — that includes how the pitch works).
+  - The recommended tier is recommended FOR A STATED REASON (team size),
+    not merely haloed. Honest guidance converts better than pressure
+    (marketing-craft.md #recommendation).
+
+  SITE REGISTER vs APP REGISTER: large display type is CORRECT here — this
+  page persuades, it does not operate. The linter flags hero scale only in
+  app context (web-craft.md #registers).
+-->
+<style>
+  :root {
+    /* Warm paper neutrals: pricing is a reading surface, so it borrows the
+       reading register (kenya-hara.md, oliver-reichenstein.md) */
+    --neutral-1: oklch(0.985 0.005 90); --neutral-2: oklch(0.965 0.006 90);
+    --neutral-3: oklch(0.94 0.007 90);  --neutral-4: oklch(0.91 0.008 90);
+    --neutral-6: oklch(0.84 0.009 90);  --neutral-8: oklch(0.55 0.012 90);
+    --neutral-10: oklch(0.40 0.014 90); --neutral-12: oklch(0.17 0.015 90);
+    /* THE saturated accent, budgeted to the primary CTA per tier and focus.
+       One accent, counted uses (dieter-rams.md, paul-rand.md: one idea, clearly) */
+    --accent: oklch(0.52 0.16 230); --accent-hover: oklch(0.47 0.16 230);
+    --accent-text: oklch(0.99 0.01 230);
+    --ok: oklch(0.55 0.13 150);
+    --bg: var(--neutral-1); --bg-card: oklch(0.995 0.003 90);
+    --text: var(--neutral-12); --text-2: var(--neutral-10); --muted: var(--neutral-8);
+    --line: var(--neutral-4); --line-strong: var(--neutral-6);
+    /* System stack: no font request, instant text (oliver-reichenstein.md) */
+    --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --radius: 10px;
+    --motion: 160ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; } }
+
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font); color: var(--text); background: var(--bg);
+    /* Site register: 16px+ body, generous leading — this is prose, not chrome
+       (oliver-reichenstein.md: web design is 95% typography) */
+    font-size: 17px; line-height: 1.6;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .skip-link {
+    position: absolute; left: 8px; top: -48px; z-index: 10;
+    padding: 8px 14px; border-radius: 6px;
+    background: var(--accent); color: var(--accent-text);
+    font-weight: 500; text-decoration: none;
+    transition: top var(--motion) var(--ease);
+  }
+  .skip-link:focus-visible { top: 8px; }
+  /* One measure rules the page: fluid to 1100px, never wider — a longer line
+     is not a better line (oliver-reichenstein.md #measure, ethan-marcotte.md) */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  /* ============ HEADER ============ */
+  .site-head { border-bottom: 1px solid var(--line); }
+  .site-head .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; color: var(--text); text-decoration: none; }
+  .site-nav { margin-left: auto; display: flex; gap: 4px; }
+  .site-nav a {
+    color: var(--text-2); text-decoration: none; font-size: 15px;
+    padding: 6px 10px; border-radius: 6px;
+    transition: background var(--motion) var(--ease);
+  }
+  .site-nav a:hover { background: var(--neutral-2); color: var(--text); }
+  .site-nav a[aria-current="page"] { color: var(--text); font-weight: 500; }
+
+  /* ============ HERO ============ */
+  .hero { padding: 72px 0 40px; text-align: center; }
+  /* Display scale earns its size by being brief: one line of promise, one of
+     terms. Fluid via clamp; correct in site register (web-craft.md #registers) */
+  .hero h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 650; max-width: 18ch; margin: 0 auto 16px; }
+  .hero p { color: var(--text-2); max-width: 46ch; margin: 0 auto; }
+  /* Honest terms up front, not in a footnote (marketing-craft.md #honesty) */
+  .hero .terms { font-size: 15px; color: var(--muted); margin-top: 12px; }
+
+  /* ============ TIERS ============ */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px 0 8px; align-items: stretch; }
+  @media (max-width: 860px) { .tiers { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; } }
+  .tier {
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px;
+  }
+  /* Recommended treatment: a stronger border and a labeled reason — emphasis
+     without diminishing the alternatives. Structure by tone and hairline,
+     not drop-shadow theatre (edward-tufte.md, marketing-craft.md #recommendation) */
+  .tier.recommended { border-color: var(--accent); border-width: 2px; padding: 23px; }
+  .tier .flag { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  /* Tier names are h2: first headings after the h1, no skipped levels
+     (accessibility.md #heading-order) */
+  .tier h2 { font-size: 20px; font-weight: 650; }
+  .tier .for { color: var(--muted); font-size: 15px; min-height: 3em; }
+  /* Price: tabular figures so tiers align when scanned across
+     (rasmus-andersson.md, matthew-carter.md) */
+  .tier .price { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin: 10px 0 0; }
+  .tier .price .per { font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .tier .billing { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .tier ul { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; font-size: 15px; color: var(--text-2); }
+  .tier li { display: flex; gap: 9px; align-items: baseline; }
+  /* SVG check, not emoji: typographic control, themes with currentColor —
+     emoji bullets are the signature generated-page tell (marketing-craft.md,
+     lint_slop.py emoji-bullets) */
+  .tier li svg { flex: none; color: var(--ok); position: relative; top: 1px; }
+  .tier .cta { margin-top: auto; }
+  /* CTA grammar: ONE saturated primary per tier; the accent's scarcity is
+     what makes it legible (dieter-rams.md #accent-budget) */
+  .btn {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    font: inherit; font-size: 16px; font-weight: 550; line-height: 1;
+    padding: 13px 16px; border-radius: 8px; cursor: pointer;
+    transition: background var(--motion) var(--ease), border-color var(--motion) var(--ease);
+  }
+  .btn-solid { background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent); }
+  .btn-solid:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-line { background: none; color: var(--text); border: 1px solid var(--line-strong); }
+  .btn-line:hover { border-color: var(--neutral-8); background: var(--neutral-2); }
+  /* CTA copy states the outcome, not "Submit"; and beneath it, the honest
+     escape hatch in plain words (marketing-craft.md #cta) */
+  .tier .fine { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  /* ============ COMPARISON TABLE ============ */
+  .compare { padding: 56px 0 24px; }
+  .compare h2, .faq h2 { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .compare .lede, .faq .lede { color: var(--text-2); margin-bottom: 24px; max-width: 60ch; }
+  /* The wide table scrolls inside its own labeled, focusable region; the page
+     itself never scrolls sideways (web-craft.md #responsive, accessibility.md) */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  .compare table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; background: var(--bg-card); }
+  .compare caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .compare th, .compare td { padding: 11px 16px; text-align: left; }
+  .compare thead th {
+    font-weight: 600; border-bottom: 1px solid var(--line-strong);
+    background: var(--neutral-2);
+  }
+  .compare thead th.rec { color: var(--accent); }
+  /* Row headers are real <th scope="row">: a screen reader announces the
+     feature with every cell (accessibility.md, jeffrey-zeldman.md) */
+  .compare tbody th { font-weight: 500; color: var(--text-2); }
+  .compare tbody tr { border-bottom: 1px solid var(--line); transition: background var(--motion) var(--ease); }
+  .compare tbody tr:last-child { border-bottom: 0; }
+  .compare tbody tr:hover { background: var(--neutral-2); }
+  /* Quantities are numbers, not ticks; digits align (rasmus-andersson.md).
+     Absence is an honest em dash, not an angry red cross (edward-tufte.md:
+     data-ink; the dash carries the datum with least ink) */
+  .compare td { font-variant-numeric: tabular-nums; color: var(--text); }
+  .compare td .none { color: var(--muted); }
+  .compare td svg { color: var(--ok); vertical-align: -2px; }
+  .compare .group th {
+    padding-top: 22px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ============ FAQ ============ */
+  .faq { padding: 40px 0 72px; max-width: 720px; }
+  /* Native <details>: keyboard, screen reader, find-in-page and no-JS for
+     free — the platform already solved this (jeffrey-zeldman.md: respect
+     the grain of the web) */
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    cursor: pointer; padding: 16px 4px; font-weight: 550; font-size: 16px;
+    list-style: none; display: flex; align-items: center; gap: 10px;
+    transition: color var(--motion) var(--ease);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--accent); }
+  .faq summary::after {
+    content: "+"; margin-left: auto; font-size: 20px; font-weight: 400;
+    color: var(--muted); transition: transform var(--motion) var(--ease);
+  }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { padding: 0 4px 18px; color: var(--text-2); font-size: 15.5px; max-width: 62ch; }
+
+  /* ============ FOOTER ============ */
+  .site-foot { border-top: 1px solid var(--line); padding: 24px 0 48px; font-size: 14px; color: var(--muted); }
+  .site-foot .wrap { display: flex; gap: 20px; flex-wrap: wrap; }
+  .site-foot a { color: var(--text-2); text-decoration: none; }
+  .site-foot a:hover { color: var(--text); text-decoration: underline; }
+
+  @media (max-width: 480px) {
+    .hero { padding: 48px 0 28px; }
+    .compare h2, .faq h2 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#plans">Skip to plans</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1L3 6v11h4v-5h4v5h4V6L9 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="7.5" r="1.6" fill="currentColor"/></svg>
+      Lightkeeper
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="#/product">Product</a>
+      <a href="#/docs">Docs</a>
+      <a href="#/pricing" aria-current="page">Pricing</a>
+      <a href="#/signin">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <!-- The headline states the deal, not a superlative. Specific beats
+         spectacular (marketing-craft.md #copy, paul-rand.md) -->
+    <h1>Know it’s down before your customers do.</h1>
+    <p>Lightkeeper checks your endpoints from five regions, wakes the right person, and keeps an honest public status page.</p>
+    <!-- Terms in the open: no asterisk games (marketing-craft.md #honesty) -->
+    <p class="terms">Prices in USD. Monthly billing, cancel anytime; annual billing saves two months. Every paid plan starts with a 14-day trial — no card required.</p>
+  </section>
+
+  <section id="plans" class="wrap" aria-label="Plans">
+    <div class="tiers">
+      <!-- FREE TIER, stated with pride. A generous free tier is the honest
+           top of the funnel; burying it is confirmshaming by omission
+           (marketing-craft.md #dark-patterns) -->
+      <article class="tier" aria-label="Solo plan">
+        <h2>Solo</h2>
+        <p class="for">For a personal project or a single production service.</p>
+        <p class="price">$0</p>
+        <p class="billing">free forever</p>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>10 monitors, 5-minute checks</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Email and webhook alerts</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>One public status page</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>3 months of history</li>
+        </ul>
+        <div class="cta"><a class="btn btn-line" href="#/signup?plan=solo">Start with Solo</a></div>
+        <p class="fine">No card, no trial clock. It stays free.</p>
+      </article>
+
+      <!-- RECOMMENDED: the flag names WHO it's for — a reason, not a halo.
+           The accent border + solid CTA is the entire treatment; the other
+           tiers are not dimmed, shrunk, or shamed (marketing-craft.md
+           #recommendation, dieter-rams.md: as little design as possible) -->
+      <article class="tier recommended" aria-label="Team plan, recommended for teams of three to fifteen">
+        <p class="flag">Most teams of 3–15 pick this</p>
+        <h2>Team</h2>
+        <p class="for">For a product team that needs on-call routing and faster checks.</p>
+        <p class="price">$29<span class="per"> / month</span></p>
+        <p class="billing">or $290/year (two months free)</p>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>100 monitors, 30-second checks</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>10 seats with on-call schedules</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>SMS, Slack, and phone-call alerts</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Five status pages, custom domain</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>13 months of history</li>
+        </ul>
+        <div class="cta"><a class="btn btn-solid" href="#/signup?plan=team">Start 14-day trial</a></div>
+        <p class="fine">Trial ends, you decide. We don’t auto-charge.</p>
+      </article>
+
+      <article class="tier" aria-label="Scale plan">
+        <h2>Scale</h2>
+        <p class="for">For platform teams monitoring fleets across many regions.</p>
+        <p class="price">$99<span class="per"> / month</span></p>
+        <p class="billing">or $990/year (two months free)</p>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>1,000 monitors, 10-second checks</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited seats, SSO/SAML</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Audit log and API rate limits raised</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>99.9% support-response SLA</li>
+          <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited history</li>
+        </ul>
+        <div class="cta"><a class="btn btn-line" href="#/signup?plan=scale">Start 14-day trial</a></div>
+        <p class="fine">Need invoicing or a DPA? <a href="#/contact">Talk to us</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="compare wrap" aria-labelledby="compare-h">
+    <h2 id="compare-h">Compare plans</h2>
+    <p class="lede">The full grid, nothing withheld. Limits are hard numbers, not “fair use”.</p>
+    <!-- Focusable, labeled scroll region: keyboard users can reach and scroll
+         the wide grid (accessibility.md, web-craft.md #responsive) -->
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-h">
+      <table>
+        <caption>Feature comparison across Solo, Team, and Scale plans</caption>
+        <thead>
+          <tr>
+            <th scope="col">Feature</th>
+            <th scope="col">Solo</th>
+            <th scope="col" class="rec">Team</th>
+            <th scope="col">Scale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th scope="colgroup" colspan="4">Monitoring</th></tr>
+          <tr><th scope="row">Monitors</th><td>10</td><td>100</td><td>1,000</td></tr>
+          <tr><th scope="row">Check interval</th><td>5 min</td><td>30 s</td><td>10 s</td></tr>
+          <tr><th scope="row">Check regions</th><td>2</td><td>5</td><td>5 + private agents</td></tr>
+          <tr><th scope="row">TLS &amp; domain expiry checks</th>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr>
+          <tr><th scope="row">Synthetic browser checks</th>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td>25 / month</td><td>500 / month</td></tr>
+          <tr class="group"><th scope="colgroup" colspan="4">Alerting</th></tr>
+          <tr><th scope="row">Email &amp; webhook alerts</th>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr>
+          <tr><th scope="row">SMS &amp; phone-call alerts</th>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td>100 / month</td><td>1,000 / month</td></tr>
+          <tr><th scope="row">On-call schedules &amp; escalation</th>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr>
+          <tr class="group"><th scope="colgroup" colspan="4">Team &amp; data</th></tr>
+          <tr><th scope="row">Seats</th><td>1</td><td>10</td><td>Unlimited</td></tr>
+          <tr><th scope="row">Status pages</th><td>1</td><td>5, custom domain</td><td>Unlimited, custom domain</td></tr>
+          <tr><th scope="row">History retention</th><td>3 months</td><td>13 months</td><td>Unlimited</td></tr>
+          <tr><th scope="row">SSO / SAML</th>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr>
+          <tr><th scope="row">Audit log</th>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td><span class="none" role="img" aria-label="Not included">—</span></td>
+            <td><svg width="13" height="13" viewBox="0 0 12 12" role="img" aria-label="Included"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="faq wrap" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions, answered plainly</h2>
+    <p class="lede">The answers a buyer actually checks before paying. If yours isn’t here, <a href="#/contact">ask us</a> — a human replies.</p>
+    <!-- Native <details>: correct semantics and keyboard behavior with zero
+         script (jeffrey-zeldman.md). Copy answers honestly, including the
+         answers that cost us (marketing-craft.md #honesty). -->
+    <details>
+      <summary>What happens when my trial ends?</summary>
+      <p>Your account drops to Solo automatically. Nothing is deleted and we never charge a card we don’t have. If you had more than 10 monitors, the extras pause until you pick a plan or prune the list.</p>
+    </details>
+    <details>
+      <summary>What counts as a monitor?</summary>
+      <p>One checked target: a URL, a TCP host and port, a DNS record, or a heartbeat. A single site checked from five regions is still one monitor.</p>
+    </details>
+    <details>
+      <summary>Can I change or cancel plans mid-cycle?</summary>
+      <p>Yes, from Settings, without contacting anyone. Upgrades apply immediately and are prorated; downgrades and cancellations take effect at the end of the paid period, and we don’t claw back the days you’ve paid for.</p>
+    </details>
+    <details>
+      <summary>How do SMS and call allowances work?</summary>
+      <p>Each plan includes the listed alerts per month. Past that, alerts fall back to email and Slack — we never silently bill overages. You can buy a top-up pack if you want SMS to keep flowing.</p>
+    </details>
+    <details>
+      <summary>Where does Lightkeeper check from?</summary>
+      <p>Frankfurt, Virginia, São Paulo, Singapore, and Cape Town. Solo uses Frankfurt and Virginia. Scale can also run private agents inside your own network.</p>
+    </details>
+    <details>
+      <summary>Do you offer discounts?</summary>
+      <p>Annual billing is two months free on every paid plan. Registered nonprofits and accredited classrooms get Team at half price — email us from your organisation’s domain.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Lightkeeper, Cape Town</span>
+    <a href="#/status">System status</a>
+    <a href="#/security">Security</a>
+    <a href="#/privacy">Privacy</a>
+    <a href="#/terms">Terms</a>
+  </div>
+</footer>
+
+<!--
+  WHAT NEVER VARIES on a conversion surface (marketing-craft.md):
+  the price is the price (terms beside it, not behind an asterisk); the
+  recommendation states its reason; the free path is visible and unshamed;
+  comparison grids are real tables with row headers; claims are citable or
+  absent; the accent is spent on the action, not the anxiety.
+-->
+</body>
+</html>

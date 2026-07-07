@@ -1,0 +1,82 @@
+[
+  {
+    "query": "my startup's landing page looks like every AI-generated site ever — centered hero, purple gradient, three feature cards. make it look like a real company built it",
+    "should_trigger": true
+  },
+  {
+    "query": "design the pricing page for our team wiki product, three tiers, and I don't want any of that fake-urgency countdown garbage",
+    "should_trigger": true
+  },
+  {
+    "query": "can you review src/pages/index.tsx and components/Hero.tsx and tell me honestly if the design looks templated? be brutal",
+    "should_trigger": true
+  },
+  {
+    "query": "build the shipment-tracking dashboard for our freight web app — ops staff live in it all day, 200 active shipments, keyboard flow matters",
+    "should_trigger": true
+  },
+  {
+    "query": "our docs site needs to feel Stripe-quality before launch. design the docs home and an API reference page",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a full design token system for our marketing site and web app — payroll for restaurants, trustworthy but warm, light and dark",
+    "should_trigger": true
+  },
+  {
+    "query": "design an article template for longform climate journalism — 3000 words, data figures, readers arrive on phones from social links",
+    "should_trigger": true
+  },
+  {
+    "query": "what would a news homepage look like in 2032 when an AI briefing reads the stories first? sketch the concept but keep it buildable",
+    "should_trigger": true
+  },
+  {
+    "query": "my portfolio site is just a resume in HTML right now. no photos exist — typography has to carry the whole thing. redesign it",
+    "should_trigger": true
+  },
+  {
+    "query": "the checkout flow on our shop converts badly. redesign the cart and checkout pages without adding dark patterns",
+    "should_trigger": true
+  },
+  {
+    "query": "design the REST API for our web app's sync backend — endpoints, auth, pagination, webhooks",
+    "should_trigger": false
+  },
+  {
+    "query": "write the SEO meta descriptions and blog post titles for our product launch",
+    "should_trigger": false
+  },
+  {
+    "query": "my Electron app's settings window looks like a webpage — make it feel like a native Mac app",
+    "should_trigger": false
+  },
+  {
+    "query": "our iOS app needs a new onboarding flow, 5 SwiftUI screens, drop-off at screen 3",
+    "should_trigger": false
+  },
+  {
+    "query": "copy Stripe's landing page exactly for our payments product, same gradient, same layout",
+    "should_trigger": false
+  },
+  {
+    "query": "write the PRD for our new customer portal — personas, feature list, success metrics",
+    "should_trigger": false
+  },
+  {
+    "query": "the site returns a 500 after deploy, here's the stack trace from next.js — help me debug it",
+    "should_trigger": false
+  },
+  {
+    "query": "set up the database schema for our blog: posts, authors, tags, comments",
+    "should_trigger": false
+  },
+  {
+    "query": "make me a CLI tool with pretty terminal output for our deploy scripts",
+    "should_trigger": false
+  },
+  {
+    "query": "help me pick fonts for my wedding invitation suite, venue is a vineyard",
+    "should_trigger": false
+  }
+]

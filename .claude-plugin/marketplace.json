@@ -1,0 +1,21 @@
+{
+  "name": "web-ui-mastery",
+  "owner": {
+    "name": "SamuraiZac",
+    "url": "https://github.com/SamuraiZac"
+  },
+  "metadata": {
+    "description": "Reasoning-first web design skill, commands, and machinery.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "web-ui-mastery",
+      "source": "./",
+      "description": "Design world-class websites and web applications by synthesizing principles from 34 masters of design. Skill, /web-critique /web-deslop /web-envision commands, token derivation, site/app-aware slop linting, and optional auto-lint hooks.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": ["design", "ui", "web", "landing-page", "design-system", "critique", "typography", "tokens", "responsive"]
+    }
+  ]
+}

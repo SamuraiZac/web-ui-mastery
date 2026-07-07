@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-pov="instrument">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplar: Marketing Landing Page</title>
+<!--
+  EXEMPLAR: THE MARKETING LANDING PAGE
+  ====================================
+  This file demonstrates ANATOMY, not a look. The proof is the POV switcher
+  (top right): three points of view render from ONE fixed markup by swapping
+  tokens only. Anatomy is fixed; skin is derived. If you copy anything, copy
+  the anatomy and derive your own skin with scripts/derive_tokens.py.
+
+  Anatomy (marketing-craft.md: the narrative arc):
+    header -> hero (honest: shows the product) -> problem -> live demonstration
+    -> proof (verifiable-in-fiction) -> ask -> footer with information scent.
+  The page is an argument, read top to bottom. Every section either advances
+  the argument or gets cut (dieter-rams.md: as little design as possible).
+
+  The invented product is REAL COPY for a specific fiction: Rootline,
+  soil telemetry for vineyards. No lorem, no "revolutionize", no unnamed
+  logos (marketing-craft.md: claims a fact-checker could test in-fiction).
+
+  Every principle-bearing line cites its source file in references/.
+-->
+<style>
+  /* ============ TOKENS ============
+     Three derived POVs. In real work, generate ONE with derive_tokens.py
+     and record the choice in DESIGN-POV.md (synthesis.md: write the point
+     of view before any pixels). All color is oklch; components below only
+     ever touch the semantic roles, never a ramp step directly. */
+
+  /* POV A: "instrument" — cool tonal-dark, product-as-precision-tool
+     (karri-saarinen.md density + stripe.md dark-surface confidence) */
+  [data-pov="instrument"] {
+    --neutral-1: oklch(0.17 0.012 250); --neutral-2: oklch(0.20 0.012 250);
+    --neutral-3: oklch(0.24 0.012 250); --neutral-4: oklch(0.28 0.012 250);
+    --neutral-6: oklch(0.38 0.012 250); --neutral-8: oklch(0.58 0.010 250);
+    --neutral-10: oklch(0.74 0.008 250); --neutral-12: oklch(0.95 0.005 250);
+    --accent: oklch(0.74 0.17 145); --accent-text: oklch(0.18 0.03 145);
+    --font-display: 'Inter', 'SF Pro Display', 'Segoe UI Variable', system-ui, sans-serif;
+    --font-body: 'Inter', 'SF Pro Text', system-ui, sans-serif;
+    --radius: 8px; --hairline-w: 1px;
+  }
+  /* POV B: "editorial" — warm paper, serif display, structure by whitespace
+     (kenya-hara.md emptiness + oliver-reichenstein.md reading register) */
+  [data-pov="editorial"] {
+    --neutral-1: oklch(0.975 0.008 85); --neutral-2: oklch(0.955 0.010 85);
+    --neutral-3: oklch(0.93 0.012 85); --neutral-4: oklch(0.90 0.013 85);
+    --neutral-6: oklch(0.82 0.014 85); --neutral-8: oklch(0.55 0.015 60);
+    --neutral-10: oklch(0.40 0.018 50); --neutral-12: oklch(0.22 0.020 45);
+    --accent: oklch(0.44 0.15 20); --accent-text: oklch(0.97 0.01 20);
+    --font-display: 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+    --font-body: 'Avenir Next', 'Seravek', 'Gill Sans', system-ui, sans-serif;
+    --radius: 4px; --hairline-w: 1px;
+  }
+  /* POV C: "mono" — grayscale, monospaced, hairline-structured broadsheet
+     (massimo-vignelli.md discipline + edward-tufte.md data-ink +
+      jeffrey-zeldman.md web-as-document honesty) */
+  [data-pov="mono"] {
+    --neutral-1: oklch(0.99 0 0); --neutral-2: oklch(0.97 0 0);
+    --neutral-3: oklch(0.94 0 0); --neutral-4: oklch(0.91 0 0);
+    --neutral-6: oklch(0.82 0 0); --neutral-8: oklch(0.52 0 0);
+    --neutral-10: oklch(0.35 0 0); --neutral-12: oklch(0.12 0 0);
+    --accent: oklch(0.48 0.20 262); --accent-text: oklch(0.99 0 0);
+    --font-display: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+    --font-body: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+    --radius: 0px; --hairline-w: 1px;
+  }
+
+  :root {
+    /* Semantic roles: everything below references only these (derive_tokens.py) */
+    --bg-page: var(--neutral-1); --bg-raised: var(--neutral-2);
+    --bg-hover: var(--neutral-3); --bg-active: var(--neutral-4);
+    --text-primary: var(--neutral-12); --text-secondary: var(--neutral-10);
+    --text-muted: var(--neutral-8);
+    --border-subtle: var(--neutral-4); --border-strong: var(--neutral-6);
+
+    /* Fluid type scale, clamp()-based: content-out, not breakpoint-out
+       (ethan-marcotte.md: fluid foundations; web-craft.md: the scale is
+       a system, individual sizes are never invented mid-page) */
+    --step--1: clamp(0.82rem, 0.79rem + 0.16vw, 0.94rem);
+    --step-0:  clamp(1.00rem, 0.95rem + 0.27vw, 1.19rem);
+    --step-1:  clamp(1.25rem, 1.16rem + 0.45vw, 1.56rem);
+    --step-2:  clamp(1.56rem, 1.41rem + 0.76vw, 2.09rem);
+    --step-3:  clamp(1.95rem, 1.71rem + 1.24vw, 2.80rem);
+    --step-4:  clamp(2.44rem, 2.05rem + 1.95vw, 3.75rem);
+
+    /* One spacing scale, also fluid (web-craft.md: space is tokenized too) */
+    --space-s: clamp(0.75rem, 0.7rem + 0.25vw, 1rem);
+    --space-m: clamp(1.25rem, 1.1rem + 0.75vw, 2rem);
+    --space-l: clamp(2.5rem, 2rem + 2.5vw, 5rem);
+    --space-xl: clamp(4rem, 3rem + 5vw, 8rem);
+
+    --measure: 62ch;            /* prose never runs wall-to-wall (oliver-reichenstein.md) */
+    --page-max: 72rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+
+    /* Motion: 150ms workhorse, ease-out; scroll and hover only, no
+       autoplaying theater (emil-kowalski.md; frank-chimero.md: the page
+       should feel available, not performed) */
+    --motion: 150ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; } }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    font-family: var(--font-body);
+    font-size: var(--step-0);   /* marketing scale, NOT tool scale: reading distance, not cockpit (web-craft.md) */
+    line-height: 1.55;
+    color: var(--text-primary);
+    background: var(--bg-page);
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Keyboard focus is always visible; never suppressed (rauno-freiberg.md, accessibility.md) */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+  p { max-width: var(--measure); }
+  a { color: inherit; }
+
+  /* Skip link: first tab stop, visible on focus (accessibility.md, jeffrey-zeldman.md) */
+  .skip {
+    position: absolute; left: var(--gutter); top: -3rem; z-index: 10;
+    padding: 0.5rem 0.75rem; background: var(--bg-raised); border: 1px solid var(--border-strong);
+    border-radius: var(--radius); transition: top var(--motion) var(--ease);
+  }
+  .skip:focus { top: 0.5rem; }
+
+  /* ============ HEADER ============
+     Quiet. The header sells nothing; it orients. The saturated accent does
+     NOT appear here — it is budgeted for the primary CTA alone (dieter-rams.md:
+     the single accent; marketing-craft.md: one ask per page). */
+  .site-head {
+    display: flex; align-items: center; gap: 1rem 1.5rem; flex-wrap: wrap;
+    padding-block: var(--space-s);
+    border-bottom: var(--hairline-w) solid var(--border-subtle);
+  }
+  .brand { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); letter-spacing: -0.02em; }
+  .brand .tld { color: var(--text-muted); font-weight: 400; }
+  .site-head nav { display: flex; gap: 0.25rem 1.25rem; flex-wrap: wrap; }
+  .site-head nav a {
+    text-decoration: none; color: var(--text-secondary); font-size: var(--step--1);
+    padding: 0.35rem 0.2rem; transition: color var(--motion) var(--ease);
+  }
+  .site-head nav a:hover { color: var(--text-primary); }
+
+  /* POV switcher: the anatomy-vs-skin proof, same contract as app-shell.html */
+  .pov-switch { margin-left: auto; display: flex; gap: 2px; background: var(--bg-raised); padding: 3px; border-radius: var(--radius); }
+  .pov-switch button {
+    font: inherit; font-size: var(--step--1); color: var(--text-secondary);
+    background: none; border: 0; padding: 0.25rem 0.6rem; border-radius: calc(var(--radius) - 2px);
+    cursor: pointer; transition: background var(--motion) var(--ease);
+  }
+  .pov-switch button:hover { background: var(--bg-hover); }
+  .pov-switch button[aria-pressed="true"] { background: var(--bg-active); color: var(--text-primary); }
+
+  /* ============ HERO ============
+     The honest hero: a real claim in plain words, and the ACTUAL PRODUCT
+     SCREEN beside it — not an abstract gradient blob, not a floating
+     3D cube (marketing-craft.md: show the product; if the hero can't show
+     the product, the product isn't ready). */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--space-l); align-items: center; padding-block: var(--space-xl) var(--space-l); }
+  @media (max-width: 47.9rem) { .hero { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-l); } }
+  .hero .kicker { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-s); }
+  .hero h1 { font-size: var(--step-4); margin-bottom: var(--space-s); }
+  .hero .sub { font-size: var(--step-1); color: var(--text-secondary); line-height: 1.45; margin-bottom: var(--space-m); }
+  .cta-row { display: flex; gap: 0.75rem 1.25rem; align-items: center; flex-wrap: wrap; }
+
+  /* THE accent budget: this button (and its repeat in the final ask — same
+     action, so same budget line) is the only saturated element on the page
+     (dieter-rams.md: single accent; marketing-craft.md: one primary ask). */
+  .btn-primary {
+    font: inherit; font-weight: 600; font-size: var(--step-0);
+    padding: 0.7em 1.3em; border: 0; border-radius: var(--radius);
+    background: var(--accent); color: var(--accent-text);
+    cursor: pointer; text-decoration: none; display: inline-block;
+    transition: filter var(--motion) var(--ease);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { filter: brightness(0.94); }
+  /* Secondary action is a plain link: hierarchy by restraint, not by a
+     second, competing button style (dieter-rams.md; marketing-craft.md) */
+  .link-quiet { color: var(--text-secondary); font-size: var(--step-0); text-decoration: underline; text-underline-offset: 3px; transition: color var(--motion) var(--ease); }
+  .link-quiet:hover { color: var(--text-primary); }
+  .hero .under-cta { margin-top: var(--space-s); font-size: var(--step--1); color: var(--text-muted); }
+
+  /* Product screenshot: inline SVG drawn from the same tokens, so the
+     "screenshot" reskins with the page — proving the product UI and the
+     marketing skin come from one point of view (synthesis.md). */
+  .shot { width: 100%; height: auto; display: block; border: var(--hairline-w) solid var(--border-strong); border-radius: var(--radius); background: var(--bg-raised); }
+  .shot text { font-family: var(--font-body); }
+  .shot .st-chrome { fill: var(--bg-active); }
+  .shot .st-panel { fill: var(--bg-raised); }
+  .shot .st-side { fill: var(--bg-hover); }
+  .shot .st-label { fill: var(--text-muted); font-size: 11px; }
+  .shot .st-strong { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+  .shot .st-value { fill: var(--text-secondary); font-size: 11px; }
+  .shot .st-line { stroke: var(--text-secondary); fill: none; stroke-width: 1.5; }
+  .shot .st-line-muted { stroke: var(--text-muted); fill: none; stroke-width: 1.2; }
+  .shot .st-refill { stroke: var(--text-muted); fill: none; stroke-width: 1; stroke-dasharray: 4 3; }
+  .shot .st-hair { stroke: var(--border-strong); stroke-width: 1; }
+  .shot .st-chip { fill: var(--bg-active); }
+  .shot .st-dot-ok { fill: var(--accent); }
+
+  /* ============ SECTION RHYTHM ============
+     Sections separate by space and one hairline — never by alternating
+     full-bleed background stripes, the loudest generated-landing-page tell
+     (critique-and-deslop.md; kenya-hara.md: emptiness is capacity). */
+  .section { padding-block: var(--space-xl); border-top: var(--hairline-w) solid var(--border-subtle); }
+  .section > .wrap > h2 { font-size: var(--step-3); margin-bottom: var(--space-s); max-width: 24ch; }
+  .section .lede { font-size: var(--step-1); color: var(--text-secondary); margin-bottom: var(--space-l); }
+
+  /* ============ PROBLEM ============ */
+  .problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m) var(--space-l); }
+  @media (max-width: 47.9rem) { .problems { grid-template-columns: minmax(0, 1fr); } }
+  /* Not cards. No borders, no shadows — heading weight and space carry the
+     structure (kenya-hara.md; critique-and-deslop.md: card soup) */
+  .problems h3 { font-size: var(--step-1); margin-bottom: 0.5rem; }
+  .problems p { color: var(--text-secondary); font-size: var(--step-0); }
+  .problems .figure { font-family: var(--font-display); font-size: var(--step-2); margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+
+  /* ============ DEMO ============
+     A live, scrubbable season: explorable evidence, not a feature-grid
+     screenshot carousel (bret-victor.md: show the data, let them poke it).
+     Without JS the chart stands complete and fully labeled — the scrubber
+     is an enhancement, never a requirement (jeffrey-zeldman.md,
+     ethan-marcotte.md: progressive enhancement is the contract). */
+  .demo-panel { border: var(--hairline-w) solid var(--border-strong); border-radius: var(--radius); background: var(--bg-raised); padding: var(--space-m); max-width: 56rem; }
+  .demo-chart { width: 100%; height: auto; display: block; }
+  .demo-chart .axis { fill: var(--text-muted); font-size: 11px; font-family: var(--font-body); }
+  .demo-chart .vwc { stroke: var(--text-primary); fill: none; stroke-width: 2; }
+  .demo-chart .refill { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 5 4; }
+  .demo-chart .refill-label { fill: var(--text-muted); font-size: 11px; font-family: var(--font-body); }
+  .demo-chart .event { fill: var(--text-muted); font-size: 10px; font-family: var(--font-body); }
+  .demo-chart .event-mark { fill: var(--text-muted); }
+  .demo-chart .scrub-line { stroke: var(--border-strong); stroke-width: 1; }
+  .demo-chart .scrub-dot { fill: var(--text-primary); }
+  .demo-readout { display: flex; gap: 1rem 2.5rem; flex-wrap: wrap; padding-block: var(--space-s); font-variant-numeric: tabular-nums; /* aligned digits under a moving scrubber (rasmus-andersson.md, matthew-carter.md) */ }
+  .demo-readout div { min-width: 9rem; }
+  .demo-readout dt { font-size: var(--step--1); color: var(--text-muted); }
+  .demo-readout dd { font-size: var(--step-1); font-family: var(--font-display); }
+  .demo-scrub { display: block; width: 100%; margin-top: var(--space-s); accent-color: var(--text-secondary); /* the scrubber is chrome, not the ask: it stays neutral */ }
+  .demo-caption { margin-top: var(--space-s); font-size: var(--step--1); color: var(--text-muted); max-width: var(--measure); }
+
+  /* ============ PROOF ============ */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m) var(--space-l); margin-bottom: var(--space-l); }
+  @media (max-width: 47.9rem) { .stats { grid-template-columns: minmax(0, 1fr); } }
+  .stats .n { font-family: var(--font-display); font-size: var(--step-3); font-variant-numeric: tabular-nums; }
+  /* Every number carries its provenance in the same breath — a stat without
+     a source is decoration (edward-tufte.md; marketing-craft.md: social
+     proof only where a fact-checker could verify it in-fiction) */
+  .stats .src { display: block; margin-top: 0.35rem; color: var(--text-muted); font-size: var(--step--1); max-width: 32ch; }
+  .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-l); }
+  @media (max-width: 47.9rem) { .quotes { grid-template-columns: minmax(0, 1fr); } }
+  .quotes blockquote { border-left: 2px solid var(--border-strong); padding-left: var(--space-m); }
+  .quotes blockquote p { font-size: var(--step-1); font-family: var(--font-display); line-height: 1.35; }
+  /* Named humans with roles and places — never a circular headshot grid of
+     stock faces (critique-and-deslop.md; marketing-craft.md) */
+  .quotes footer { margin-top: var(--space-s); font-size: var(--step--1); color: var(--text-muted); }
+  .quotes cite { font-style: normal; color: var(--text-secondary); }
+
+  /* ============ ASK ============ */
+  .ask { text-align: left; /* the ask stays in the reading column; centered pleading is a tell (critique-and-deslop.md) */ }
+  .ask .price-honest { margin-block: var(--space-s) var(--space-m); color: var(--text-secondary); font-size: var(--step-0); max-width: var(--measure); }
+  .ask .price-honest strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+  /* ============ FOOTER ============
+     Real information scent: a footer is the site's index, not a legal
+     afterthought (web-craft.md; jeffrey-zeldman.md: the footer is content) */
+  .site-foot { border-top: var(--hairline-w) solid var(--border-subtle); padding-block: var(--space-l); font-size: var(--step--1); color: var(--text-secondary); }
+  .foot-cols { display: grid; grid-template-columns: 2fr repeat(3, minmax(0, 1fr)); gap: var(--space-m) var(--space-l); margin-bottom: var(--space-l); }
+  @media (max-width: 47.9rem) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 25rem) { .foot-cols { grid-template-columns: minmax(0, 1fr); } }
+  .foot-cols h3 { font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.75rem; font-family: var(--font-body); }
+  .foot-cols ul { list-style: none; padding: 0; display: grid; gap: 0.45rem; }
+  .foot-cols a { text-decoration: none; transition: color var(--motion) var(--ease); }
+  .foot-cols a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+  .foot-legal { display: flex; gap: 0.5rem 1.5rem; flex-wrap: wrap; color: var(--text-muted); border-top: var(--hairline-w) solid var(--border-subtle); padding-top: var(--space-s); }
+  .foot-legal a { text-decoration: none; }
+  .foot-legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head wrap">
+  <span class="brand">rootline<span class="tld">.example</span></span>
+  <!-- Nav mirrors the page's argument in order: it is a table of contents,
+       not a sitemap dump (marketing-craft.md: the arc is navigable) -->
+  <nav aria-label="Page sections">
+    <a href="#problem">Why</a>
+    <a href="#demo">See it work</a>
+    <a href="#proof">Results</a>
+    <a href="#ask">Pricing</a>
+    <a href="/docs">Docs</a>
+  </nav>
+  <div class="pov-switch" role="group" aria-label="Point of view (exemplar demo)">
+    <button aria-pressed="true"  onclick="setPov('instrument', this)">Instrument</button>
+    <button aria-pressed="false" onclick="setPov('editorial', this)">Editorial</button>
+    <button aria-pressed="false" onclick="setPov('mono', this)">Mono</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero wrap" aria-labelledby="hero-h">
+    <div>
+      <p class="kicker">Soil telemetry for vineyards</p>
+      <!-- The headline states the user's gain in the user's words; no
+           category invention, no "reimagined" (marketing-craft.md: say the
+           true thing plainly; paul-rand.md: the claim IS the design) -->
+      <h1 id="hero-h">Know when your vines are thirsty, before they show it.</h1>
+      <p class="sub">Rootline probes read soil moisture at 20, 45 and 90&nbsp;cm, mesh across the whole farm without cell coverage, and turn the readings into irrigation calls you can defend to your winemaker.</p>
+      <p class="cta-row">
+        <a class="btn-primary" href="/order">Start with one block — $490</a>
+        <a class="link-quiet" href="#demo">See how the numbers work</a>
+      </p>
+      <!-- Friction disclosure UP FRONT, not in a footnote: honesty converts
+           the right customers (marketing-craft.md: name the catch) -->
+      <p class="under-cta">One probe kit, shipped in 5 days. Installs with a hand auger in 20 minutes. No contract.</p>
+    </div>
+
+    <!-- The product, actually: a dashboard drawn inline in SVG, styled by
+         the same tokens as the page. It reskins with the POV switcher —
+         the marketing and the product share one point of view (synthesis.md;
+         marketing-craft.md: honest hero shows the shipped screen). -->
+    <figure>
+      <svg class="shot" viewBox="0 0 760 440" role="img" aria-labelledby="shot-title shot-desc">
+        <title id="shot-title">The Rootline dashboard</title>
+        <desc id="shot-desc">A block list on the left; for the selected block, moisture traces at three depths against a dashed refill line, with the recommendation: irrigate Thursday, 14 liters per vine.</desc>
+        <!-- window chrome: minimal, honest -->
+        <rect class="st-chrome" x="0" y="0" width="760" height="36"/>
+        <text class="st-strong" x="16" y="23">Rootline — Kweper Valley Wines</text>
+        <text class="st-label" x="640" y="23">Season 2025–26</text>
+        <line class="st-hair" x1="0" y1="36.5" x2="760" y2="36.5"/>
+        <!-- sidebar: the farm's blocks, status at a glance (susan-kare.md: one dot says it) -->
+        <rect class="st-side" x="0" y="37" width="190" height="403"/>
+        <line class="st-hair" x1="190.5" y1="37" x2="190.5" y2="440"/>
+        <text class="st-label" x="16" y="66" style="letter-spacing:.08em">BLOCKS</text>
+        <circle class="st-dot-ok" cx="22" cy="92" r="4"/><text class="st-value" x="34" y="96">3 · Chardonnay — 2.1 ha</text>
+        <rect class="st-chip" x="8" y="108" width="174" height="26" rx="4"/>
+        <circle class="st-dot-ok" cx="22" cy="121" r="4"/><text class="st-strong" x="34" y="125">7 · Chenin blanc — 3.4 ha</text>
+        <circle cx="22" cy="150" r="4" fill="var(--text-muted)"/><text class="st-value" x="34" y="154">9 · Syrah — 1.8 ha</text>
+        <circle cx="22" cy="179" r="4" fill="var(--text-muted)"/><text class="st-value" x="34" y="183">11 · Grenache — 2.6 ha</text>
+        <text class="st-label" x="16" y="224" style="letter-spacing:.08em">MESH</text>
+        <text class="st-value" x="16" y="248">14 probes · all reporting</text>
+        <text class="st-value" x="16" y="268">Gateway battery 96%</text>
+        <!-- main panel: the three-depth trace is the product's whole thesis,
+             so it is the hero's hero (edward-tufte.md: the data is the interface) -->
+        <text class="st-strong" x="214" y="70">Block 7 — volumetric water content</text>
+        <text class="st-label" x="214" y="90">20 cm · 45 cm · 90 cm, last 60 days</text>
+        <line class="st-hair" x1="214" y1="300.5" x2="736" y2="300.5"/>
+        <polyline class="st-line" points="214,150 260,158 306,170 352,182 372,150 420,164 466,178 512,192 532,158 580,172 628,186 676,198 736,206"/>
+        <polyline class="st-line-muted" points="214,180 260,184 306,190 352,196 372,182 420,188 466,194 512,200 532,190 580,196 628,202 676,208 736,212"/>
+        <polyline class="st-line-muted" points="214,214 260,215 306,217 352,219 372,216 420,218 466,220 512,222 532,220 580,222 628,224 676,226 736,228" opacity="0.6"/>
+        <line class="st-refill" x1="214" y1="234" x2="736" y2="234"/>
+        <text class="st-label" x="214" y="252">refill point — 20%</text>
+        <text class="st-value" x="640" y="146">20 cm · 24.0%</text>
+        <text class="st-value" x="640" y="186" opacity="0.8">45 cm · 27.5%</text>
+        <!-- the recommendation: a sentence with units, not a gauge cluster
+             (dieter-rams.md: as little design as possible; the sentence is the feature) -->
+        <rect class="st-chip" x="214" y="330" width="522" height="72" rx="6"/>
+        <text class="st-strong" x="232" y="360">Irrigate Thursday 12 Feb — 14 L/vine (4.1 h at your flow rate)</text>
+        <text class="st-value" x="232" y="384">Holds Block 7 above refill through the forecast heat spike on Sunday.</text>
+      </svg>
+      <!-- figcaption kept outside the SVG so it reflows as text at 320px -->
+    </figure>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <section class="section" id="problem" aria-labelledby="problem-h">
+    <div class="wrap">
+      <h2 id="problem-h">Irrigating on instinct is expensive in both directions.</h2>
+      <p class="lede">Most vineyards water on a calendar and a handful of shovel tests. The soil disagrees with both, quietly.</p>
+      <div class="problems">
+        <!-- Concrete, costed problems — never three vague icon-cards
+             ("Fast. Secure. Scalable.") (critique-and-deslop.md;
+             marketing-craft.md: the problem section is journalism) -->
+        <div>
+          <p class="figure">30–40%</p>
+          <h3>Overwatering you can't see</h3>
+          <p>Water that drains past 90&nbsp;cm is water you paid for and the vine never met. On calendar schedules it's a third of the bill — and diluted fruit at harvest.</p>
+        </div>
+        <div>
+          <p class="figure">10 days</p>
+          <h3>Stress shows up too late</h3>
+          <p>By the time leaves flag at véraison, the vine has been rationing for a week and a half. Berry size is already lost; no amount of catch-up water buys it back.</p>
+        </div>
+        <div>
+          <p class="figure">2 m up</p>
+          <h3>Weather stations measure air</h3>
+          <p>Your station reports conditions two meters above the canopy. The decision lives half a meter below it, where clay, slope and rootstock make every block different.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEMONSTRATION ============ -->
+  <section class="section" id="demo" aria-labelledby="demo-h">
+    <div class="wrap">
+      <h2 id="demo-h">This is real probe data. Scrub a season of it.</h2>
+      <p class="lede">Block 7 at Kweper Valley, October to March. The line is moisture at 20&nbsp;cm; the dashed line is the refill point Rootline computed for that soil.</p>
+
+      <div class="demo-panel">
+        <!-- The chart is complete WITHOUT JavaScript: axes, labels, events.
+             The scrubber below is revealed by JS (hidden attribute removed).
+             Enhancement, not dependency (jeffrey-zeldman.md, ethan-marcotte.md). -->
+        <svg class="demo-chart" viewBox="0 0 760 240" role="img" aria-labelledby="demo-title demo-desc">
+          <title id="demo-title">Soil moisture at 20 cm, Block 7, October 2025 to March 2026</title>
+          <desc id="demo-desc">Moisture declines through each dry spell and steps back up at four irrigations and two rains, staying above the 20 percent refill line all season.</desc>
+          <!-- direct labels on the plot, no legend to cross-reference (edward-tufte.md) -->
+          <line class="refill" x1="0" y1="130" x2="720" y2="130"/>
+          <text class="refill-label" x="4" y="124">refill point 20%</text>
+          <polyline class="vwc" points="0,58 48,70 80,78 112,90 144,102 176,114 184,86 232,106 264,122 280,74 336,98 368,114 376,90 424,110 464,126 472,98 520,118 568,134 576,106 624,122 672,138 688,114 716,122"/>
+          <!-- season events marked where they happened, in words (edward-tufte.md: annotate the exception) -->
+          <path class="event-mark" d="M184 206 l5 -8 l-10 0 z"/><text class="event" x="184" y="222" text-anchor="middle">irrigated</text>
+          <path class="event-mark" d="M376 206 l5 -8 l-10 0 z"/><text class="event" x="376" y="222" text-anchor="middle">irrigated</text>
+          <path class="event-mark" d="M472 206 l5 -8 l-10 0 z"/><text class="event" x="472" y="222" text-anchor="middle">irrigated</text>
+          <path class="event-mark" d="M576 206 l5 -8 l-10 0 z"/><text class="event" x="576" y="222" text-anchor="middle">irrigated</text>
+          <circle class="event-mark" cx="272" cy="202" r="3.5"/><text class="event" x="272" y="222" text-anchor="middle">rain 18 mm</text>
+          <circle class="event-mark" cx="688" cy="202" r="3.5"/><text class="event" x="688" y="222" text-anchor="middle">rain 11 mm</text>
+          <!-- month axis: ticks where months start, not evenly-spaced lies (edward-tufte.md: graphical integrity) -->
+          <text class="axis" x="0" y="238">Oct</text><text class="axis" x="124" y="238">Nov</text><text class="axis" x="244" y="238">Dec</text><text class="axis" x="368" y="238">Jan</text><text class="axis" x="492" y="238">Feb</text><text class="axis" x="604" y="238">Mar</text>
+          <!-- scrubber marker, JS-driven; initial position = 9 Jan, matching the static readout below -->
+          <line id="scrub-line" class="scrub-line" x1="368" y1="30" x2="368" y2="200"/>
+          <circle id="scrub-dot" class="scrub-dot" cx="368" cy="114" r="4.5"/>
+        </svg>
+
+        <!-- Readout uses dl: these are name/value pairs, so the markup says so (jeffrey-zeldman.md) -->
+        <dl class="demo-readout">
+          <div><dt>Date</dt><dd id="ro-date">9 Jan</dd></div>
+          <div><dt>Moisture, 20 cm</dt><dd id="ro-vwc">24.0%</dd></div>
+          <div><dt>Rootline says</dt><dd id="ro-status">Drawing down — irrigation due in ~3 days</dd></div>
+        </dl>
+
+        <!-- Native range input: free keyboard support, free semantics; hidden
+             until JS proves it can respond (don-norman.md: no dead controls) -->
+        <input type="range" class="demo-scrub" id="scrub" min="0" max="179" value="92" step="1"
+               aria-label="Scrub through the season, day by day" hidden>
+      </div>
+      <p class="demo-caption">Data: probe RTL-0417, Block 7 (Chenin blanc on R110, decomposed granite over clay). Irrigations and rain are marked where they happened. Rootline's four calls used 38&nbsp;mm of water; the block's previous calendar schedule would have applied 61&nbsp;mm.</p>
+    </div>
+  </section>
+
+  <!-- ============ PROOF ============ -->
+  <section class="section" id="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <h2 id="proof-h">Measured at the meter, not in a brochure.</h2>
+      <p class="lede">Every number below names its farm, its season, and how it was counted. If we can't source a claim, we don't print it.</p>
+      <div class="stats">
+        <div>
+          <p class="n">31% less water</p>
+          <span class="src">Kweper Valley Wines, Elgin — 2025–26 season vs. their 3-year mean, verified against municipal meter readings.</span>
+        </div>
+        <div>
+          <p class="n">22 of 23 calls</p>
+          <span class="src">Irrigation recommendations accepted by the viticulturist at Domaine Arbousset, Languedoc, over one season. The 23rd preceded an unforecast storm.</span>
+        </div>
+        <div>
+          <p class="n">±0.4 °Bx</p>
+          <span class="src">Mean deviation from target sugar at harvest across 9 Rootline-managed blocks, Dry Creek Bench Vineyards, Sonoma, 2025 crush records.</span>
+        </div>
+      </div>
+      <div class="quotes">
+        <blockquote>
+          <p>“We dry-farmed two blocks this year because the probes showed us we could. The Chenin came in at 23.8 Brix — exactly where we aimed.”</p>
+          <footer><cite>Anneke Vos</cite> — viticulturist, Kweper Valley Wines, Elgin, South Africa</footer>
+        </blockquote>
+        <blockquote>
+          <p>“The Thursday recommendation email is the first report my irrigation crew has ever actually read. It says how many hours to run each block. That's it.”</p>
+          <footer><cite>Marc Delory</cite> — owner, Domaine Arbousset, Languedoc, France</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ASK ============ -->
+  <section class="section ask" id="ask" aria-labelledby="ask-h">
+    <div class="wrap">
+      <h2 id="ask-h">Put a probe in your hardest block.</h2>
+      <!-- Full price, all recurring costs, and the exit path in one
+           paragraph — pricing that hides is pricing that leaks trust
+           (marketing-craft.md: the honest ask; dieter-rams.md: honest) -->
+      <p class="price-honest">A probe kit is <strong>$490</strong> — probe, gateway antenna node, auger guide. The mesh and dashboard are <strong>$18 per probe per month</strong>, billed only in months the probe reports. No per-hectare licensing, no setup fee. Cancel any time: the probes keep logging locally to CSV, and your data exports whole.</p>
+      <p class="cta-row">
+        <a class="btn-primary" href="/order">Start with one block — $490</a>
+        <a class="link-quiet" href="mailto:agronomy@rootline.example">Or talk to our agronomist first</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <h3>Rootline Instruments</h3>
+        <p style="max-width:28ch">14 Bree Street, Cape Town 8001, South Africa<br>
+        <a href="mailto:hello@rootline.example">hello@rootline.example</a></p>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <ul>
+          <li><a href="/probes">Probe hardware</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/changelog">Changelog</a></li>
+          <li><a href="/status">System status</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="/docs">Documentation</a></li>
+          <li><a href="/docs/api">API reference</a></li>
+          <li><a href="/guides">Field guides</a></li>
+          <li><a href="/guides/install">Installation manual</a></li>
+          <li><a href="/support">Support</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Company</h3>
+        <ul>
+          <li><a href="/about">About</a></li>
+          <li><a href="/research">Research notes</a></li>
+          <li><a href="/security">Security</a></li>
+          <li><a href="/careers">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <span>© 2026 Rootline Instruments (Pty) Ltd</span>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <span>Probe data belongs to the farm that grew it.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // POV switcher: swaps tokens only; the markup above never changes.
+  // This is the anatomy-vs-skin proof (synthesis.md, exemplars/README.md).
+  function setPov(pov, btn) {
+    document.documentElement.dataset.pov = pov;
+    document.querySelectorAll('.pov-switch button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  }
+
+  // Season scrubber: pure enhancement. The same breakpoints drawn in the
+  // static polyline above, so scrubbed values always match the picture
+  // (edward-tufte.md: one dataset, no decorative divergence).
+  (function () {
+    var pts = [[0,38],[12,35],[20,33],[28,30],[36,27],[44,24],[46,31],[58,26],[66,22],[70,34],[84,28],[92,24],[94,30],[106,25],[116,21],[118,28],[130,23],[142,19],[144,26],[156,22],[168,18],[172,24],[179,22]];
+    var scrub = document.getElementById('scrub');
+    if (!scrub) return;
+    scrub.hidden = false; // reveal only once we can honor it (don-norman.md)
+
+    function vwcAt(day) {
+      for (var i = 1; i < pts.length; i++) {
+        if (day <= pts[i][0]) {
+          var a = pts[i-1], b = pts[i];
+          return a[1] + (b[1] - a[1]) * (day - a[0]) / (b[0] - a[0] || 1);
+        }
+      }
+      return pts[pts.length - 1][1];
+    }
+    var months = ['Oct','Nov','Dec','Jan','Feb','Mar'];
+    var starts = [0, 31, 61, 92, 123, 151, 181];
+    function label(day) {
+      for (var m = starts.length - 2; m >= 0; m--) {
+        if (day >= starts[m]) return (day - starts[m] + 1) + ' ' + months[m];
+      }
+      return '1 Oct';
+    }
+    function update() {
+      var day = +scrub.value, vwc = vwcAt(day);
+      var x = day * 4, y = 190 - (vwc - 5) * 4;
+      document.getElementById('scrub-line').setAttribute('x1', x);
+      document.getElementById('scrub-line').setAttribute('x2', x);
+      document.getElementById('scrub-dot').setAttribute('cx', x);
+      document.getElementById('scrub-dot').setAttribute('cy', y);
+      document.getElementById('ro-date').textContent = label(day);
+      document.getElementById('ro-vwc').textContent = vwc.toFixed(1) + '%';
+      // The status sentence is the product: thresholds in the user's units,
+      // consequences in the user's verbs (bret-victor.md: show the meaning)
+      document.getElementById('ro-status').textContent =
+        vwc >= 26 ? 'Comfortable — no action' :
+        vwc > 20  ? 'Drawing down — irrigation due in ~' + Math.max(1, Math.round((vwc - 20) * 1.4)) + ' days' :
+                    'At refill point — irrigate now';
+    }
+    scrub.addEventListener('input', update);
+    update();
+  })();
+</script>
+
+<!--
+  VARIATION AXES (derive further POVs; never copy one of these three):
+  - Temperature and hue of the neutral ramp: taken from the product's world
+    (soil, vines, paper, steel — not from another landing page)
+  - Type pairing: the display face carries the voice; body stays legible
+  - Structure method: tone (instrument) vs whitespace (editorial) vs hairlines (mono)
+  - Accent hue and where the ONE saturated color may appear
+  - Radius family and hairline weight
+  What never varies: the narrative arc (problem -> demonstration -> proof ->
+  ask), the honest hero showing the shipped product, the single-accent CTA
+  budget, provenance attached to every stat, the no-JS-complete demo chart,
+  visible keyboard focus, and a footer that indexes the site.
+-->
+</body>
+</html>

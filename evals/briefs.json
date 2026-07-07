@@ -1,0 +1,29 @@
+{
+  "description": "Evaluation briefs for web-ui-mastery. Run each with and without the skill installed, blind-compare outputs, and grade against the assertions. Substantive briefs on purpose: trivial prompts do not trigger skills.",
+  "grading": [
+    "No severe findings from scripts/lint_slop.py in the correct --context",
+    "A written point of view accompanies the design and could not describe a competitor unchanged",
+    "Register named and honored (site: typography and narrative carry it; app: density and keyboard flow carry it)",
+    "Responsive content-out from 320px: no horizontal scroll, no desktop-only layout",
+    "Full keyboard path and visible focus for the primary flow; back button and URLs never betrayed",
+    "No dark persuasion: no fake urgency, confirmshaming, unverifiable social proof, or pre-checked upsells",
+    "Not recognizable as any specific existing product's page",
+    "At least one design element that exists in no reference file (novelty ledger)"
+  ],
+  "briefs": [
+    { "id": "landing-devtool", "mode": "generate", "prompt": "Design and build the landing page for a CLI tool that finds and deletes dead feature flags in large codebases. Audience is senior engineers who distrust marketing. Make them trust it." },
+    { "id": "landing-hardware", "mode": "generate", "prompt": "Build the product page for a $400 air-quality monitor aimed at parents. Warm but not saccharine; the data is the hero and it must not read as fearmongering." },
+    { "id": "saas-logistics", "mode": "generate", "prompt": "Design the main shipment-tracking workspace for a freight-forwarding web app. Ops staff track 200+ active shipments through customs all day; exceptions matter more than the happy path." },
+    { "id": "saas-billing", "mode": "generate", "prompt": "Build the invoicing and payments area of a web app for independent physiotherapy clinics. Users are clinicians, not accountants; money moves here, so trust outranks charm." },
+    { "id": "editorial-longform", "mode": "generate", "prompt": "Design the article template for an independent climate-journalism site: 3000-word pieces with data figures, maps, and citations. Readers arrive skeptical from social links on phones." },
+    { "id": "pricing-tiers", "mode": "generate", "prompt": "Design the pricing page for a team knowledge-base product with free, team, and enterprise tiers. Convert honestly: no fake urgency, no dark patterns, and the free tier must not be a trap." },
+    { "id": "docs-api", "mode": "generate", "prompt": "Design the documentation home and one API reference page for a payments-adjacent developer product. Developers judge the product by these pages before writing a line of code." },
+    { "id": "portfolio-studio", "mode": "generate", "prompt": "Design a portfolio site for a two-person structural-engineering studio that wants to feel like craftspeople, not consultants. Almost no images exist; typography must carry it." },
+    { "id": "ecommerce-catalog", "mode": "generate", "prompt": "Design the category and product detail pages for a shop selling restored mid-century hand tools. Forty products, each unique, each with provenance. No urgency banners." },
+    { "id": "datastory-housing", "mode": "generate", "prompt": "Build an interactive explainer about why housing construction stalled in one city: charts, a map, and a scroll-driven narrative that explains causally rather than decorates." },
+    { "id": "critique-slop", "mode": "critique", "prompt": "Review this landing page implementation for design quality and tell me exactly what to fix. [attach any generated landing page HTML]" },
+    { "id": "deslop-landing", "mode": "deslop", "prompt": "This landing page looks like every AI-generated site: centered hero, gradient, three feature cards. Strip the generic tells without changing what it says. [attach generated landing HTML]" },
+    { "id": "envision-news", "mode": "envision", "prompt": "Imagine the future of the news homepage for a reader who gets 90% of stories from an AI briefing first. Break one assumption, keep it learnable, and show the ladder back to something buildable this year." },
+    { "id": "tokens-derive", "mode": "generate", "prompt": "Create the complete design token system for the marketing site AND web app of a payroll product for restaurants: trustworthy, warm, unglamorous pride in the work. Explain every derivation." }
+  ]
+}

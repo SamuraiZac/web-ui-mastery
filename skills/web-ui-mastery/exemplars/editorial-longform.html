@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplar: Editorial Longform</title>
+<!--
+  EXEMPLAR: THE EDITORIAL LONGFORM PAGE
+  =====================================
+  Reader-first article anatomy. This file demonstrates:
+  - The reading register: text sized for arm's length, measure ~65ch,
+    generous leading, one column, nothing competing with the prose
+    (oliver-reichenstein.md: the web is 95% typography)
+  - Fluid type via clamp(): the scale flexes with the viewport, content-out,
+    with no breakpoint cliffs (ethan-marcotte.md)
+  - Heading rhythm: space-before > space-after binds a heading to its text
+  - Figures Tufte would sign: direct labels, no legends, no gridiron,
+    annotated exceptions, a word-sized sparkline INSIDE a sentence
+    (edward-tufte.md)
+  - Progressive enhancement: the page is complete with JavaScript disabled;
+    JS adds only a reading-progress indicator (jeffrey-zeldman.md)
+  - Semantic document structure: article, header, figure/figcaption,
+    blockquote/cite, footer, one h1, ordered h2s (jeffrey-zeldman.md)
+  The article itself is invented but written for real: no lorem, real prose,
+  plausible data (SKILL.md output standards).
+-->
+<style>
+  :root {
+    /* One warm-gray ramp, oklch. Paper first: the page is a document, and
+       reading wants low-glare warmth, not clinical white (kenya-hara.md;
+       oliver-reichenstein.md). Skin is a placeholder — derive your own
+       with scripts/derive_tokens.py. */
+    --paper: oklch(0.972 0.006 90);
+    --paper-raised: oklch(0.945 0.008 90);
+    --ink: oklch(0.24 0.015 60);        /* near-black, never pure: softer contrast for long reading */
+    --ink-secondary: oklch(0.42 0.015 60);
+    --ink-muted: oklch(0.55 0.012 60);
+    --hairline: oklch(0.86 0.010 90);
+    --accent: oklch(0.46 0.13 40);      /* one quiet terracotta: links and the progress bar, nothing else (dieter-rams.md) */
+
+    /* Reading type: serif for the prose (this is a document, and a good
+       system serif carries long-form better than a UI sans), sans reserved
+       for captions and apparatus (matthew-carter.md: pick faces per duty) */
+    --font-prose: 'Iowan Old Style', 'Palatino', Georgia, 'Times New Roman', serif;
+    --font-apparatus: 'Avenir Next', 'Seravek', system-ui, sans-serif;
+
+    /* Fluid scale (ethan-marcotte.md). Body lands 18px -> 21px: longform
+       runs LARGER than app UI — arm's length, not cockpit distance
+       (oliver-reichenstein.md: body text is the anchor, set it first) */
+    --step--1: clamp(0.86rem, 0.83rem + 0.18vw, 0.99rem);
+    --step-0:  clamp(1.125rem, 1.05rem + 0.36vw, 1.31rem);
+    --step-1:  clamp(1.36rem, 1.25rem + 0.55vw, 1.72rem);
+    --step-2:  clamp(1.68rem, 1.50rem + 0.90vw, 2.28rem);
+    --step-3:  clamp(2.07rem, 1.78rem + 1.45vw, 3.05rem);
+
+    --measure: 65ch;                     /* 45–75ch band; 65 for this face (oliver-reichenstein.md, web-craft.md) */
+    --gutter: clamp(1rem, 5vw, 2.5rem);
+    --flow: 1.45em;                      /* paragraph rhythm derives from the type, not a px table */
+    --motion: 150ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+  /* Dark scheme by token swap only — the reading anatomy is identical
+     (web-craft.md: schemes are skins; honor the reader's OS choice) */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: oklch(0.21 0.010 60); --paper-raised: oklch(0.25 0.010 60);
+      --ink: oklch(0.90 0.008 80); --ink-secondary: oklch(0.74 0.010 80);
+      --ink-muted: oklch(0.60 0.010 80); --hairline: oklch(0.33 0.010 60);
+      --accent: oklch(0.72 0.11 45);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; } }
+
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font-prose);
+    font-size: var(--step-0);
+    line-height: 1.62;                  /* longform leading; tighter would crowd descenders at this measure */
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1px; transition: text-decoration-thickness var(--motion) var(--ease); }
+  a:hover { text-decoration-thickness: 2px; }  /* hover confirms without repainting the word (rauno-freiberg.md) */
+
+  .skip {
+    position: absolute; left: var(--gutter); top: -3rem; z-index: 10;
+    font-family: var(--font-apparatus); font-size: var(--step--1);
+    padding: 0.5rem 0.75rem; background: var(--paper-raised); border: 1px solid var(--hairline);
+    transition: top var(--motion) var(--ease);
+  }
+  .skip:focus { top: 0.5rem; }
+
+  /* Reading progress: a 2px hairline, JS-inserted, absent without JS.
+     Enhancement so slight the page never misses it (jeffrey-zeldman.md;
+     emil-kowalski.md: motion tied 1:1 to user input needs no duration) */
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 20; }
+
+  /* ============ CONTENT-COLUMN GRID ============
+     Named-track pattern: prose sits in the center 65ch track; figures may
+     span into the wide track WITHOUT leaving the document flow. Layout
+     serves the text, never the reverse (web-craft.md; ethan-marcotte.md:
+     let the content define the container). */
+  .article-grid {
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(var(--gutter), 1fr)
+      [wide-start] minmax(0, 7rem)
+      [prose-start] min(var(--measure), calc(100% - 2 * var(--gutter))) [prose-end]
+      minmax(0, 7rem) [wide-end]
+      minmax(var(--gutter), 1fr) [full-end];
+  }
+  .article-grid > * { grid-column: prose; }
+  .article-grid > .wide { grid-column: wide; }
+
+  /* ============ MASTHEAD / APPARATUS ============
+     Everything that is not the article whispers in the sans face
+     (matthew-carter.md; oliver-reichenstein.md: apparatus defers to text) */
+  .masthead {
+    font-family: var(--font-apparatus); font-size: var(--step--1);
+    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 1rem var(--gutter);
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink-secondary);
+  }
+  .masthead .pub { font-weight: 700; letter-spacing: 0.12em; color: var(--ink); text-decoration: none; }
+  .masthead .pub:hover { color: var(--accent); }
+  .masthead nav { display: flex; gap: 1.25rem; }
+  .masthead nav a { color: inherit; text-decoration: none; }
+  .masthead nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* ============ ARTICLE HEADER ============ */
+  .article-head { padding-block: clamp(2.5rem, 8vw, 6rem) clamp(2rem, 5vw, 3.5rem); }
+  .article-head .section-tag { font-family: var(--font-apparatus); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 1rem; }
+  h1 { font-size: var(--step-3); line-height: 1.08; letter-spacing: -0.015em; font-weight: 700; text-wrap: balance; margin-bottom: 0.6em; }
+  .dek { font-size: var(--step-1); line-height: 1.4; color: var(--ink-secondary); font-style: italic; margin-bottom: 1.5em; text-wrap: pretty; }
+  /* Byline states who, when, and how long honestly — no "5 min read" for a
+     4,000-word piece (web-craft.md: honest apparatus) */
+  .byline { font-family: var(--font-apparatus); font-size: var(--step--1); color: var(--ink-muted); font-style: normal; }
+  .byline b { color: var(--ink-secondary); font-weight: 600; }
+
+  /* ============ PROSE RHYTHM ============ */
+  article p { margin-block: var(--flow) 0; text-wrap: pretty; hanging-punctuation: first; }
+  /* Space-before > space-after: the heading belongs to what FOLLOWS it.
+     Get this backwards and the whole page loses its grouping (web-craft.md;
+     kenya-hara.md: proximity is meaning) */
+  article h2 {
+    font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em;
+    margin-block: calc(2.2 * var(--flow)) 0; text-wrap: balance;
+  }
+  article h2 + p { margin-block-start: 0.75em; }
+  /* Opening paragraph marked typographically, not with a widget */
+  .lede-p::first-line { letter-spacing: 0.01em; }
+  .lede-p::first-letter {
+    font-size: 3.1em; float: left; line-height: 0.82; padding-right: 0.08em;
+    font-weight: 700; /* the one flourish; it earns its place by marking "begin here" (frank-chimero.md: ornament with a job) */
+  }
+
+  /* ============ PULL QUOTE ============
+     Set from the article's own words, spans the wide track, no giant
+     decorative quotation-mark glyph (critique-and-deslop.md) */
+  .pull {
+    grid-column: wide;
+    margin-block: calc(2 * var(--flow));
+    padding-block: var(--flow);
+    border-block: 1px solid var(--hairline);   /* bound by hairlines, not a tinted card */
+    font-size: var(--step-2); line-height: 1.25; font-style: italic; letter-spacing: -0.01em;
+    text-align: center; text-wrap: balance;
+  }
+
+  /* ============ FIGURES ============ */
+  figure.wide { margin-block: calc(2 * var(--flow)); }
+  figure svg { width: 100%; height: auto; display: block; }
+  /* Captions do interpretive work — they say what to SEE, not just what it
+     is (edward-tufte.md: the caption is part of the graphic) */
+  figcaption {
+    font-family: var(--font-apparatus); font-size: var(--step--1); line-height: 1.5;
+    color: var(--ink-secondary); margin-top: 0.75rem; max-width: var(--measure);
+  }
+  figcaption .src { color: var(--ink-muted); }
+  .fig-title { font-family: var(--font-apparatus); font-size: var(--step--1); font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+  /* Chart apparatus inherits the page's tokens: charts are typography too */
+  .chart .axis { fill: var(--ink-muted); font-size: 11px; font-family: var(--font-apparatus); }
+  .chart .gridline { stroke: var(--hairline); stroke-width: 1; }
+  .chart .series { stroke: var(--ink); fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .chart .anno { fill: var(--ink-secondary); font-size: 11.5px; font-family: var(--font-apparatus); }
+  .chart .anno-strong { fill: var(--ink); font-size: 11.5px; font-weight: 600; font-family: var(--font-apparatus); }
+  .chart .anno-line { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart .bar-pre { fill: var(--hairline); }
+  .chart .bar-post { fill: var(--ink-secondary); }
+  .chart .bar-label { fill: var(--ink); font-size: 12px; font-family: var(--font-apparatus); }
+  .chart .bar-value { fill: var(--ink-secondary); font-size: 11.5px; font-family: var(--font-apparatus); font-variant-numeric: tabular-nums; }
+
+  /* Sparkline: a word-sized graphic living INSIDE the sentence, baseline-
+     aligned — Tufte's own definition (edward-tufte.md) */
+  .spark { width: 5.5em; height: 1em; vertical-align: -0.12em; }
+  .spark polyline { fill: none; stroke: var(--ink-secondary); stroke-width: 1.6; }
+  .spark .spark-end { fill: var(--accent); }
+
+  /* ============ ASIDE (methodology note) ============ */
+  aside[role="note"] {
+    grid-column: wide;
+    margin-block: calc(2 * var(--flow));
+    padding: var(--flow);
+    background: var(--paper-raised);
+    font-family: var(--font-apparatus); font-size: var(--step--1); line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  aside[role="note"] h2 { font-family: var(--font-apparatus); font-size: var(--step--1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 0.5rem; color: var(--ink); }
+  aside[role="note"] p { margin-block: 0.6em 0; max-width: none; }
+
+  /* ============ SOURCES / FOOTER ============ */
+  .sources { margin-block: calc(2.5 * var(--flow)) 0; padding-top: var(--flow); border-top: 1px solid var(--hairline); font-family: var(--font-apparatus); font-size: var(--step--1); color: var(--ink-secondary); }
+  .sources h2 { font-family: var(--font-apparatus); font-size: var(--step--1); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 0.75rem; color: var(--ink); }
+  .sources ol { padding-left: 1.2em; display: grid; gap: 0.5rem; line-height: 1.5; }
+  .site-foot {
+    margin-top: clamp(3rem, 8vw, 6rem);
+    padding: var(--flow) var(--gutter) calc(2 * var(--flow));
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-apparatus); font-size: var(--step--1); color: var(--ink-muted);
+    display: flex; gap: 0.5rem 2rem; flex-wrap: wrap;
+  }
+  .site-foot a { color: inherit; }
+  .site-foot a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#article">Skip to article</a>
+
+<!-- Masthead: the publication whispers; the article speaks
+     (oliver-reichenstein.md: brand defers to content) -->
+<header class="masthead">
+  <a class="pub" href="/">TERRAFIRMA</a>
+  <nav aria-label="Site">
+    <a href="/cities">Cities</a>
+    <a href="/water">Water</a>
+    <a href="/archive">Archive</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+
+<main>
+<article id="article" class="article-grid">
+
+  <header class="article-head">
+    <p class="section-tag">Water · Cape Town</p>
+    <h1>The City That Learned to Live on Half</h1>
+    <p class="dek">Eight years after Cape Town nearly became the first major city to run out of water, its dams are healthy and its habits never went back. What Day Zero actually changed was not the plumbing.</p>
+    <p class="byline"><b>Nadia Solomons</b> · Reporting from Cape Town · 14 June 2026 · 14 minute read · Charts by the author</p>
+  </header>
+
+  <p class="lede-p">In February 2018, the city of Cape Town published a countdown. It named the date — then 12 April — on which the municipal water system would be switched off and four million people would queue at two hundred collection points for a daily ration of twenty-five liters. The city called it Day Zero, a piece of bureaucratic branding so effective it did what three years of drought warnings had not: it made a whole metropolis change how it washed, flushed, and thought. The taps never went off. The countdown was retired that June, after rains came and consumption collapsed. What is remarkable, eight years later, is not that Cape Town survived the drought. It is that the city never went back.</p>
+
+  <p>The numbers are blunt. Before the crisis, Cape Town used roughly 1,100 megaliters of treated water a day in high summer. At the bottom of the emergency, with punitive tariffs and a 50-liter personal target in force, the figure fell below 520 — a cut of more than half, achieved in eighteen months, with no rationing infrastructure beyond social pressure and a map of who was complying. Today, with dams at 74 percent and no restrictions of any kind, the city draws about 720 megaliters a day. Per person, adjusted for a decade of population growth, Capetonians use about <svg class="spark" role="img" aria-label="Sparkline: per-person daily water use falling from 235 liters in 2015 to a low near 105 in 2018, recovering only partway to about 147 today" viewBox="0 0 88 16"><polyline points="0,3 12,4 24,6.5 36,13.5 44,14.5 52,11 62,9 72,8.5 82,8"/><circle class="spark-end" cx="82" cy="8" r="2"/></svg> 147 liters a day — down from 235 before the drought, and still 40 percent below where they started. The dams refilled. The habits didn't.</p>
+
+  <p>Hydrologists have a name for what usually happens after a drought ends: the rebound. Melbourne rebounded partway after its Millennium Drought. São Paulo rebounded within four years of its 2015 near-miss. California's urban districts gave back most of their 2015 mandatory savings before the next dry cycle arrived. The rebound is so reliable that water planners model it as a law of nature — demand, like a compressed spring, returns. Cape Town is the strongest counterexample on record, and the reasons turn out to have very little to do with virtue.</p>
+
+  <figure class="wide">
+    <p class="fig-title">Figure 1 — Cape Town dam storage, 2014–2025 (percent of capacity, start of November)</p>
+    <!-- Tufte anatomy: three light reference lines instead of a grid cage,
+         the series labeled ON the plot, the one exceptional value annotated
+         where it happened. No legend, no border, no second color that means
+         nothing (edward-tufte.md: maximize data-ink, annotate exceptions) -->
+    <svg class="chart" viewBox="0 0 640 260" role="img" aria-labelledby="fig1-title fig1-desc">
+      <title id="fig1-title">Line chart of dam storage from 2014 to 2025</title>
+      <desc id="fig1-desc">Storage falls from 88 percent in 2014 to a low of 21 percent in 2018, the year Day Zero was announced, then recovers above 70 percent by 2020 and fluctuates between 62 and 95 percent thereafter.</desc>
+      <line class="gridline" x1="40" y1="30"  x2="600" y2="30"/><text class="axis" x="34" y="34" text-anchor="end">100%</text>
+      <line class="gridline" x1="40" y1="130" x2="600" y2="130"/><text class="axis" x="34" y="134" text-anchor="end">50%</text>
+      <line class="gridline" x1="40" y1="230" x2="600" y2="230"/><text class="axis" x="34" y="234" text-anchor="end">0%</text>
+      <polyline class="series" points="40,54 88,82 136,106 184,154 232,188 280,130 328,70 376,40 424,84 472,62 520,98 568,86"/>
+      <!-- the exception, annotated at the point (edward-tufte.md) -->
+      <line class="anno-line" x1="232" y1="188" x2="232" y2="112"/>
+      <text class="anno-strong" x="232" y="96" text-anchor="middle">21% — Day Zero announced</text>
+      <text class="anno" x="232" y="110" text-anchor="middle">restrictions: 50 L/person/day</text>
+      <text class="axis" x="40"  y="250">2014</text>
+      <text class="axis" x="232" y="250" text-anchor="middle">2018</text>
+      <text class="axis" x="424" y="250" text-anchor="middle">2022</text>
+      <text class="axis" x="568" y="250" text-anchor="middle">2025</text>
+    </svg>
+    <figcaption>The reservoir system that feeds Cape Town fell to a fifth of capacity in early 2018 — the point at which the city published a shutoff date. Note the recovery: storage was back above 70&nbsp;percent within two winters, yet consumption (Figure&nbsp;2) never followed it back up. <span class="src">Source: City of Cape Town Water Outlook reports, 2014–2026; author's compilation.</span></figcaption>
+  </figure>
+
+  <h2>The arithmetic of panic</h2>
+  <p>To understand why the savings held, it helps to understand how they were made. The city's crisis playbook had three moving parts, and only one of them was voluntary. The first was price: by January 2018 the punitive tariff bands made a household using 20 kiloliters a month pay nearly eight times the pre-drought rate for the top half of that use. The second was pressure — literal pressure. The utility installed zone-scale pressure management across the network, throttling supply to whole suburbs at night. Lower pressure means less water through every leak in the system, and Cape Town, like every old city, is mostly leaks. The third was the countdown itself: a single, legible, terrifying number that turned water use into a public morality.</p>
+
+  <p>The countdown got the headlines, and the behavioral literature got a famous case study. But the post-crisis audits tell a more mechanical story. Of the roughly 380 megaliters a day the city permanently saved, the utility attributes almost half to pressure management and leak repair — savings no household ever decided to make, and no household can decide to unmake. Another quarter came from the tariff structure, which was never fully unwound; the cheap first band survived, but the curve above it stayed steep. What remains — perhaps a third of the total — is the part that lives in people: the shorter showers, the buckets in them, the gray-water lines to the garden, the boreholes and tanks that middle-class Cape Town installed in a two-year burst of private capital spending that the city estimates at over four billion rand.</p>
+
+  <p>That decomposition matters, because it dismantles the story the city likes to tell about itself. Cape Town did not primarily conserve its way out of the drought. It engineered its way out, and then priced the recovery so that going back would hurt. The virtue was real — nobody who lived through 2018 forgets the two-minute shower timer — but the persistence is infrastructure.</p>
+
+  <blockquote class="pull">
+    <p>“Cape Town did not primarily conserve its way out. It engineered its way out — and then priced the road back.”</p>
+  </blockquote>
+
+  <h2>What stuck, and in whom</h2>
+  <p>The household savings that did persist are unevenly distributed, and the pattern is uncomfortable. In the city's wealthier suburbs, consumption today runs 30 to 45 percent below 2015 levels — but a substantial share of that is not conservation at all. It is substitution. The boreholes and rain tanks that went in during the crisis quietly took swimming pools, gardens, and car-washing off the municipal grid. The households use nearly as much water as before; they simply stopped buying all of it from the city. In lower-income areas, where consumption was already close to the essential minimum, there was less to cut in 2018 and there is less rebound to measure now. Their curve barely moved, because it barely could.</p>
+
+  <p>The genuinely behavioral residue shows up in the middle: households without boreholes, on metered municipal supply, using 20 to 30 percent less than their own pre-drought baseline year after year. Interviewed, they describe the change not as sacrifice but as recalibration. A flushed toilet stopped being invisible in 2018, and visibility, once acquired, is hard to lose. The utility's own survey work finds the same thing in stranger detail: eight years on, a majority of respondents still report keeping a bucket in the shower, and a third cannot say why. The habit outlived its reason, which is roughly the definition of culture.</p>
+
+  <h2>The price of the save</h2>
+  <p>There is a bill for all this, and it arrives every month. A water utility's costs are mostly fixed — dams, pipes, treatment plants cost the same whether the city drinks or abstains — so when Cape Town's consumption fell by half, its revenue fell with it while its costs did not. The utility spent the years since the drought slowly restructuring tariffs toward fixed charges: you now pay a meaningful amount for the pipe, not just the water. Residents experience this as a scandal — <em>we saved, and the price went up</em> — and they are not wrong about the sequence. They are wrong about the alternative. A utility that goes broke saving water cannot maintain the leaks-and-pressure machinery that produced most of the saving in the first place.</p>
+
+  <p>This is the drought's least-exported lesson. Cities study Cape Town's communications playbook — the countdown, the public consumption map, the 50-liter posters — because communications are cheap to copy. The financial redesign underneath, which is what made the savings durable, is politically expensive everywhere, and so it mostly is not copied. Demand-side victories that aren't financially load-bearing get given back; that is the rebound, restated as accounting.</p>
+
+  <figure class="wide">
+    <p class="fig-title">Figure 2 — Per-person daily use, before crisis and in 2026 (liters)</p>
+    <!-- Paired bars, labeled directly with values at the bar ends; no axis
+         needed when every datum is printed (edward-tufte.md: direct labeling
+         beats apparatus). Widths honest to a common zero baseline. -->
+    <svg class="chart" viewBox="0 0 640 210" role="img" aria-labelledby="fig2-title fig2-desc">
+      <title id="fig2-title">Bar chart comparing pre-crisis and 2026 per-person water use in three cities</title>
+      <desc id="fig2-desc">Cape Town fell from 235 to 147 liters, Melbourne from 247 to 166, and Sao Paulo from 185 to 132. All three remain well below their pre-crisis levels.</desc>
+      <text class="bar-label" x="0" y="30">Cape Town</text>
+      <rect class="bar-pre"  x="110" y="16" width="470" height="14"/><text class="bar-value" x="586" y="28">235 before</text>
+      <rect class="bar-post" x="110" y="34" width="294" height="14"/><text class="bar-value" x="410" y="46">147 now</text>
+      <text class="bar-label" x="0" y="100">Melbourne</text>
+      <rect class="bar-pre"  x="110" y="86" width="494" height="14"/><text class="bar-value" x="610" y="98" text-anchor="end">247</text>
+      <rect class="bar-post" x="110" y="104" width="332" height="14"/><text class="bar-value" x="448" y="116">166</text>
+      <text class="bar-label" x="0" y="170">São Paulo</text>
+      <rect class="bar-pre"  x="110" y="156" width="370" height="14"/><text class="bar-value" x="486" y="168">185</text>
+      <rect class="bar-post" x="110" y="174" width="264" height="14"/><text class="bar-value" x="380" y="186">132</text>
+    </svg>
+    <figcaption>Three near-miss cities, before and after. Every drought city keeps some savings; what distinguishes Cape Town is the size of the retained cut relative to how far restrictions have been lifted. Melbourne's figure is its own long-run success story — two decades after its drought began. <span class="src">Sources: City of Cape Town; Melbourne Water annual reports; SABESP disclosures. Pre-crisis baselines: 2015, 1997, 2013 respectively.</span></figcaption>
+  </figure>
+
+  <h2>Other cities, same curve</h2>
+  <p>Melbourne deserves the comparison it always gets, because it is the precedent Cape Town's planners studied in the war room. The Millennium Drought cut Melbourne's per-person use from 247 liters to below 150; twenty years later it sits near 166 — a rebound, but a shallow one, held down by the same unglamorous trio of pricing, plumbing codes, and permanently lowered network pressure. The Australian case suggested that about two-thirds of crisis savings could be made permanent if the machinery was kept on after the rain returned. Cape Town, so far, has held closer to four-fifths. The difference, analysts argue, is memory: Melbourne's drought was a decade of slow attrition, while Cape Town's had a named apocalypse and a date. Nothing anchors a habit like having once queued for a ration you never had to collect.</p>
+
+  <p>The anxious question is whether the anchor holds through generational turnover. A sixth of today's Capetonians were not in the city in 2018. New arrivals inherit the tariffs and the pressure valves, but not the memory; the utility's data already shows consumption in newly built suburbs running 15 percent above the citywide per-capita mean. The savings that were engineered will outlive the people who remember why. The savings that were cultural are on a clock.</p>
+
+  <h2>The next drought</h2>
+  <p>Climate models for the Western Cape agree on the direction: the winter rainfall that fills these dams becomes less reliable through mid-century. The city's response has been to diversify — a modest desalination program, aquifer extraction from the Cape Flats and Table Mountain Group, and water reuse scheduled to supply 70 megaliters a day by 2030. Officials describe the goal as boring: to make the next drought a procurement problem rather than a countdown. It is the correct ambition, and it quietly concedes the limit of the 2018 miracle. A city can halve its demand once, in terror. It cannot do it twice. There is no second Day Zero campaign, because the first one spent the currency it printed — you cannot re-terrify a population that has already seen the taps stay on.</p>
+
+  <p>What Cape Town proved is narrower than the legend, and more useful. Cities do not learn thrift; they install it. The shower timers and consumption maps bought eighteen months of survival, and that was their whole job. The pressure valves, the tariff curve, and the leak crews bought the permanent 40 percent — and they did it without asking anyone to be good. The lesson for the next city on the countdown is not "communicate better," though Cape Town did. It is that panic is a construction window. What you bolt down while people are frightened is what you keep.</p>
+
+  <aside role="note" aria-label="About the data">
+    <h2>About the data</h2>
+    <p>Consumption figures are treated-water production for the City of Cape Town metro, converted to per-person values using mid-year population estimates. "Before" baselines are the last unrestricted year in each city. Borehole substitution estimates follow the 2024 water-resilience household survey (n = 4,180). Figures in this piece are rounded; the compiled dataset is linked below.</p>
+  </aside>
+
+  <footer class="sources">
+    <h2>Sources</h2>
+    <ol>
+      <li>City of Cape Town, <cite>Water Outlook 2026</cite>, Department of Water and Sanitation, February 2026.</li>
+      <li>Municipal tariff schedules 2016–2026, City of Cape Town open-data portal; author's compiled dataset (CSV, linked from the byline page).</li>
+      <li>Melbourne Water, <cite>Water Plan Annual Review</cite>, 2005–2025 series.</li>
+      <li>SABESP investor disclosures, 2014–2025; per-capita conversions by the author.</li>
+      <li>Interviews conducted March–May 2026 with officials of the City's water directorate and eleven metered households; names withheld on request.</li>
+    </ol>
+  </footer>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <span>© 2026 Terrafirma — reporting on cities, water, and the ground under both</span>
+  <a href="/archive">Archive</a>
+  <a href="/newsletters">Newsletter</a>
+  <a href="/rss.xml">RSS</a>
+  <a href="/corrections">Corrections policy</a>
+</footer>
+
+<script>
+  // The ONLY JavaScript on the page: a 2px reading-progress hairline.
+  // Created here so that without JS it simply never exists — the article
+  // above is complete, navigable, and fully styled without a single script
+  // (jeffrey-zeldman.md: progressive enhancement; frank-chimero.md: the
+  // reader's scroll position is theirs, we only reflect it).
+  (function () {
+    var bar = document.createElement('div');
+    bar.id = 'progress';
+    bar.setAttribute('aria-hidden', 'true'); // decorative: screen readers already know where they are
+    document.body.appendChild(bar);
+    function paint() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    }
+    // Direct 1:1 mapping to scroll; no easing, no duration, nothing to
+    // reduce for prefers-reduced-motion because nothing self-animates
+    // (emil-kowalski.md: input-driven motion needs no choreography)
+    window.addEventListener('scroll', paint, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+  })();
+</script>
+
+<!--
+  VARIATION AXES (derive, don't copy):
+  - Face pairing: which serif carries the prose, which sans the apparatus
+  - Paper temperature and ink softness (never pure #fff on pure #000 for longform)
+  - Measure 58–70ch depending on the face's alphabet length
+  - Where figures sit: wide track (here), full-bleed, or margin-notes on very wide screens
+  - The single accent's hue and whether links or only apparatus receive it
+  What never varies: body text set first and everything derived from it,
+  the ~65ch measure, space-before > space-after heading rhythm, direct-labeled
+  figures with interpretive captions, sparklines sized to the x-height,
+  completeness without JavaScript, and semantic document structure.
+-->
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "web-ui-mastery",
+  "version": "1.0.0",
+  "description": "Design world-class websites and web applications by synthesizing principles from 34 masters of design. Reasoning library, synthesis method, exemplar anatomies, token derivation, site/app-aware slop linting, and critique/deslop/envision commands.",
+  "license": "MIT",
+  "keywords": ["design", "ui", "web", "landing-page", "design-system", "critique", "typography", "tokens", "responsive"]
+}
